@@ -12,7 +12,7 @@
 **Team Eco Pioneers (`HWA26-DE89`)** · HackWithAditya 2026  
 *Precision IoT soil sensing, STCR target-yield fertilizer dosing, multilingual voice & PDF farmer reporting, government schemes & crop insurance hub, and role-based farm data security.*
 
-[Quick Start](#prerequisites--setup) · [Run Options](#how-to-run-the-project) · [Login Portals](#demo-login-portals) · [Hardware Setup](#hardware-setup-optional) · [Tests](#automated-tests--performance) · [Full PDF Docs](HWA26-DE89_docs.pdf)
+[Quick Start](#prerequisites--setup) · [Run Options](#how-to-run-the-project) · [Architecture](#system-architecture) · [Login Portals](#demo-login-portals) · [Hardware Setup](#hardware-setup-optional) · [Tests](#automated-tests--performance) · [Full PDF Docs](HWA26-DE89_docs.pdf)
 
 </div>
 
@@ -29,6 +29,51 @@
 - **Multilingual Farmer UX (`EN` / `తెలుగు` / `हिन्दी`):** Full UI translation, **360 px** mobile layout, replayable **5-step onboarding guide**, **ReportLab Telugu PDF** with **45 kg Urea / 50 kg DAP & MOP bags** and **₹ cost** breakdown, TTS speech summaries (with decimal/currency clock-bug normalization), and a **Voice AI Assistant**.
 - **Government Schemes & Insurances Hub (`/schemes`):** Dedicated in-app page featuring **9 official Central & Andhra Pradesh portals** (Department of Fertilizers, Fertilizer Subsidy, PKVY, MDA, GOBARdhan, PM-KISAN, Annadata Sukhibhava, PMFBY Crop Insurance, AP e-Crop) with category filters and full English, Telugu, and Hindi translations.
 - **RBAC Security & Audit Log:** Separate login portals (`/login`, `/agrosense/preadmin`, `/agrosense/admin`), `bcrypt` + HS256 JWT auth, `403` role guards, Pydantic `422` validation, sliding-window rate limiting (`429`), `.env` secret isolation, and an Admin **Critical Actions Audit Log**.
+
+---
+
+## System Architecture
+
+AgroSense AI uses a **three-tier architecture** where FastAPI serves both the REST API and the compiled React 18 SPA from a single origin on port `8000`:
+
+```mermaid
+flowchart TB
+    subgraph L1["Field Sensing Layer"]
+        ESP["ESP32 Wi-Fi Node (NPK, pH, Moisture, Temp · 5-read avg, every 10s)"]
+        UNO["Arduino Uno R3 (USB Serial COM · 9600 baud, JSON / KV)"]
+        MAN["Manual Entry (Soil Health Card / Lab Values)"]
+    end
+
+    subgraph L2["FastAPI Backend & AI Engine (Port 8000)"]
+        SEC["Security Middleware (JWT HS256 / X-Device-Key · bcrypt · RBAC 403 · Rate Limit 429)"]
+        VAL["Ingestion & Sanitizer (Pydantic v2 422 · Faulty / 0 / 255 -> None)"]
+        ML["Dual Random Forest ML (7-class Fertilizer Grade · 30-crop Advisor)"]
+        STCR["ICAR-STCR Dosing Engine (F = a*T - b*S · Caps · 18% Rain Cut · DAP-first)"]
+        REP["Reporting & Voice (Food Safety Score · ReportLab Telugu PDF · gTTS)"]
+        DB[("SQLite DB (6 tables: users, crops, sensor_readings, analysis_records, soil_card_samples, audit_logs)")]
+    end
+
+    subgraph L3["Presentation Layer (React 18 + Vite 6 + Tailwind CSS 4)"]
+        UI["12-Page SPA (360 px Mobile · EN / తెలుగు / हिन्दी)"]
+        POR["Role Portals (/login · /agrosense/preadmin · /agrosense/admin)"]
+        HUB["Voice AI Assistant & Govt. Schemes Hub (/schemes · 9 Portals)"]
+    end
+
+    ESP -->|"HTTP POST /api/sensors/ingest"| SEC
+    UNO -->|"USB Serial (serial_service.py)"| SEC
+    MAN -->|"REST JSON /api/analysis/predict"| SEC
+    SEC --> VAL --> ML --> STCR --> REP --> DB
+    DB --> UI
+    REP -->|"JSON / PDF / MP3"| HUB
+    SEC --> POR
+```
+
+### End-to-End Data Flow
+1. **Capture:** Telemetry enters from the **ESP32** (`HTTP POST`, 5-reading average every 10s), **Arduino Uno** (`USB COM` at 9600 baud), or **Manual Analysis**.
+2. **Authenticate & Limit:** Middleware verifies **JWT** or **`X-Device-Key`**, checks role permissions (`403` on mismatch), and enforces sliding-window IP rate limits (`429` on burst).
+3. **Validate & Sanitize:** Pydantic v2 validates inputs (`422`), and `parse_arduino_line()` coerces faulty or disconnected probes (`null`, `NaN`, `-1`, `0/0/0`, `255/255/255`) to `None` (`No Data` — zero fake values).
+4. **Analyze & Dose:** Two Random Forest classifiers predict the fertilizer grade and top-3 suitable crops, while the **ICAR-STCR** engine computes exact `N`, `P2O5`, and `K2O` doses, applies crop caps and the 18% heavy-rain N cut, and sizes **DAP → Urea (subtracting DAP's 18% N) → MOP**.
+5. **Store & Deliver:** Results, Food Safety Score, and critical actions are persisted in SQLite (`audit_logs` for Admin) and returned as JSON, **Telugu PDF**, **MP3 speech**, and translated **EN / తెలుగు / हिन्दी** screens.
 
 ---
 
