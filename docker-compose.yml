@@ -1,0 +1,19 @@
+services:
+  agrosense:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-replace-with-a-random-32-byte-secret-key}
+      - ESP32_API_KEY=${ESP32_API_KEY:-replace-with-your-esp32-device-key}
+      - DATABASE_URL=sqlite:////app/backend/data/agrosense.db
+      - CORS_ORIGINS=*
+    volumes:
+      - agrosense_data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  agrosense_data:

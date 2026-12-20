@@ -1,0 +1,898 @@
+% !TEX program = xelatex
+% =============================================================================
+% AgroSense AI — Academic Project Report (Team Eco Pioneers, HWA26-DE89)
+% Compile TWICE with XeLaTeX (for Telugu/Hindi Unicode + TOC/LOF/LOT pages):
+%   xelatex HWA26-DE89_docs.tex
+%   xelatex HWA26-DE89_docs.tex
+% On Overleaf: Menu -> Compiler -> XeLaTeX
+% =============================================================================
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% --- Page Layout & Binding Margins (A4, 1.5in left, 1in top/bottom/right) ---
+\usepackage[
+  a4paper,
+  left=1.5in,
+  right=1in,
+  top=1in,
+  bottom=1in,
+  headheight=15pt,
+  headsep=18pt,
+  footskip=30pt
+]{geometry}
+
+% --- Fonts (Strict Black Color, Times New Roman + Telugu/Hindi fallback) ---
+\usepackage{xcolor}
+\definecolor{textblack}{HTML}{000000}
+\color{textblack}
+
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}
+}{%
+  \setmainfont{Liberation Serif}
+}
+\IfFontExistsTF{Consolas}{%
+  \setmonofont[Scale=0.88]{Consolas}
+}{%
+  \setmonofont[Scale=0.88]{Courier New}
+}
+
+% Telugu & Hindi Indic fonts (Windows: Nirmala UI; Linux/Overleaf: Noto Sans)
+\IfFontExistsTF{Nirmala UI}{%
+  \newfontfamily\telugufont[Script=Telugu]{Nirmala UI}
+  \newfontfamily\hindifont[Script=Devanagari]{Nirmala UI}
+}{%
+  \newfontfamily\telugufont[Script=Telugu]{Noto Sans Telugu}
+  \newfontfamily\hindifont[Script=Devanagari]{Noto Sans Devanagari}
+}
+\newcommand{\te}[1]{{\telugufont #1}}
+\newcommand{\hi}[1]{{\hindifont #1}}
+
+% --- Line & Paragraph Spacing ---
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+
+% --- Justified Alignment ---
+\usepackage{ragged2e}
+\justifying
+
+% --- Chapter & Section Title Formatting ---
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\centering\bfseries\color{black}}
+  {\fontsize{16}{20}\selectfont CHAPTER \thechapter}
+  {4pt}
+  {\fontsize{18}{22}\selectfont\MakeUppercase}
+  [\vspace{4pt}\hrule height 0.8pt]
+\titlespacing*{\chapter}{0pt}{-10pt}{16pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{14}{17}\selectfont\bfseries\raggedright\color{black}}
+  {\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{15}\selectfont\bfseries\raggedright\color{black}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+% --- Headers & Footers (10pt, black; suppressed on first page of chapter) ---
+\usepackage{fancyhdr}
+\renewcommand{\chaptermark}[1]{\markboth{Chapter \thechapter: #1}{}}
+
+\fancypagestyle{prelim}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\fontsize{10}{12}\selectfont\thepage}
+}
+
+\fancypagestyle{plain}{% First page of every chapter: NO header, centered page no.
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\fontsize{10}{12}\selectfont\thepage}
+}
+
+\fancypagestyle{main}{% Continuation pages of chapters
+  \fancyhf{}
+  \fancyhead[L]{\fontsize{10}{12}\selectfont\textit{\leftmark}}
+  \fancyhead[R]{\fontsize{10}{12}\selectfont\textit{AgroSense AI}}
+  \renewcommand{\headrulewidth}{0.5pt}
+  \fancyfoot[C]{\fontsize{10}{12}\selectfont\thepage}
+}
+
+% --- Tables, Captions & Lists ---
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=18pt, itemsep=3pt, topsep=4pt, parsep=0pt}
+
+\usepackage{caption}
+\DeclareCaptionFont{capsize}{\fontsize{10.5}{12.5}\selectfont\singlespacing}
+\captionsetup[table]{
+  position=top,
+  font={capsize,bf},
+  justification=centering,
+  skip=5pt
+}
+\captionsetup[figure]{
+  position=bottom,
+  font={capsize,it},
+  justification=centering,
+  skip=6pt
+}
+\renewcommand{\arraystretch}{1.22}
+
+% --- Code Listings (10pt Consolas/Courier New, single spacing, bordered) ---
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\fontsize{9.5}{11.5}\selectfont\singlespacing\color{black},
+  backgroundcolor=\color{black!4},
+  frame=single,
+  rulecolor=\color{black},
+  framerule=0.5pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=8pt
+}
+
+% --- Self-Contained Monochrome Vector Diagrams (TikZ + PGFPlots) ---
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Hyperlinks (Strictly Black) ---
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black,
+  pdftitle={AgroSense AI - Technical Documentation (HWA26-DE89)},
+  pdfauthor={Team Eco Pioneers}
+]{hyperref}
+
+% Helper for unnumbered preliminary headings with TOC entry
+\newcommand{\prelimchapter}[1]{%
+  \clearpage
+  \begin{center}
+    {\fontsize{16}{20}\selectfont\bfseries\MakeUppercase{#1}}\par
+    \vspace{4pt}\hrule height 0.8pt
+  \end{center}
+  \vspace{10pt}
+  \addcontentsline{toc}{chapter}{#1}
+}
+
+% =============================================================================
+\begin{document}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% 1. TITLE PAGE (Suppressed header & page number)
+% -----------------------------------------------------------------------------
+\pagenumbering{roman}
+\thispagestyle{empty}
+\begin{center}
+  \singlespacing
+  \vspace*{28pt}
+  {\fontsize{14}{18}\selectfont\bfseries HACKWITHADITYA 2026}\par
+  \vspace{26pt}
+  {\fontsize{12}{15}\selectfont PROJECT REPORT ON}\par
+  \vspace{14pt}
+  {\fontsize{18}{26}\selectfont\bfseries
+    AGROSENSE AI: AI-BASED FERTILIZER\\
+    OPTIMIZATION AND FOOD SAFETY\\
+    PLATFORM}\par
+  \vspace{16pt}
+  {\fontsize{12}{17}\selectfont\textit{
+    Precision IoT Soil Sensing, ICAR-STCR Target-Yield Dosing, Multilingual Farmer\\
+    Advisory, and Role-Based Agricultural Governance}}\par
+  \vspace{28pt}
+  \rule{0.72\textwidth}{0.6pt}\par
+  \vspace{28pt}
+  {\fontsize{12}{15}\selectfont\bfseries SUBMITTED BY}\par
+  \vspace{8pt}
+  {\fontsize{15}{19}\selectfont\bfseries TEAM ECO PIONEERS}\par
+  \vspace{4pt}
+  {\fontsize{13}{16}\selectfont\bfseries Team ID: HWA26-DE89}\par
+  \vspace{44pt}
+  {\fontsize{11}{14}\selectfont\textit{A Report Submitted in Partial Fulfillment of}}\par
+  \vspace{4pt}
+  {\fontsize{12}{15}\selectfont\bfseries HackWithAditya 2026 Engineering \& Innovation Evaluation}\par
+  \vspace{44pt}
+  \rule{0.72\textwidth}{0.6pt}\par
+  \vspace{18pt}
+  {\fontsize{12}{15}\selectfont\bfseries DECEMBER 2026}\par
+\end{center}
+
+% -----------------------------------------------------------------------------
+% 2. PRELIMINARY PAGES (Lowercase Roman: ii, iii, iv, v, vi...)
+% -----------------------------------------------------------------------------
+\pagestyle{prelim}
+\setcounter{page}{2}
+
+% --- Certificate (ii) ---
+\prelimchapter{Certificate}
+\onehalfspacing
+This is to certify that the project report entitled ``AgroSense AI: AI-Based Fertilizer Optimization and Food Safety Platform'' submitted by Team Eco Pioneers (Team ID: HWA26-DE89) for HackWithAditya 2026 is a bonafide record of original software and hardware engineering work carried out by the team. All architecture specifications, algorithms, firmware pinouts, security controls, and evaluation results presented in this document reflect the implemented system accurately.
+
+To the best of our knowledge, the technical material contained herein has not been submitted elsewhere for any other degree, diploma, or competition under another title.
+
+\vspace{72pt}
+\begin{singlespace}
+\noindent
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+  \rule{5.2cm}{0.5pt} & \rule{5.2cm}{0.5pt} \\
+  \textbf{Project Mentor / Guide} & \textbf{Team Representative} \\
+  \textbf{Department Review Committee} & \textbf{Team Eco Pioneers (HWA26-DE89)}
+\end{tabularx}
+\end{singlespace}
+
+% --- Abstract (iii) ---
+\prelimchapter{Abstract}
+Indiscriminate and blanket application of synthetic fertilizers in smallholder agriculture leads to severe agronomic, economic, and food-safety consequences, including nitrate leaching into groundwater, trace cadmium accumulation from excessive phosphatic inputs, heightened pest susceptibility, and avoidable expenditure for farmers. Existing advisory workflows are frequently delayed by manual laboratory turnaround times, lack integration with real-time soil probes, or produce English-only outputs that remain inaccessible to regional-language cultivators.
+
+This report presents AgroSense AI, a full-stack precision agriculture platform engineered by Team Eco Pioneers (HWA26-DE89). The system unifies low-cost IoT soil sensing nodes (ESP32 over Wi-Fi and Arduino Uno over USB Serial) with a FastAPI backend, Dual Random Forest machine learning classifiers, and documented ICAR-STCR (Soil-Test Crop Response) target-yield equations. Hardware telemetry captures soil Nitrogen, Phosphorus, Potassium (NPK via RS485 Modbus), pH, capacitive moisture, soil temperature, air temperature, and humidity, applying five-reading averaging to attenuate sensor noise. Crucially, the platform enforces a strict real-data-only policy: disconnected or unresponsive probes output null values rendered explicitly as ``No Data'' rather than fabricating synthetic estimates.
+
+For practical field adoption, the dosing engine sizes DAP (18-46-0) first, deducts the 18\% Nitrogen supplied by DAP before computing Urea (46\% N), applies an 18\% heavy-rainfall leaching cut above configurable precipitation thresholds, and translates hectare doses into standard 45~kg Urea and 50~kg DAP/MOP bags with Indian Rupee cost estimates. The React~18 interface supports English, Telugu, and Hindi with decimal/currency text-to-speech normalization, downloadable Telugu PDF reports, a dedicated Government Schemes and Crop Insurance hub covering nine official Central and Andhra Pradesh portals, and role-based security (Farmer, Agri Officer, and Admin) backed by bcrypt, HS256 JWT, sliding-window rate limiting, and audit logging.
+
+\textbf{Keywords:} Precision Agriculture, IoT Soil Sensing, Random Forest, ICAR-STCR Equations, Food Safety Score, Multilingual Advisory, Role-Based Access Control.
+
+% --- Acknowledgement (iv) ---
+\prelimchapter{Acknowledgement}
+We express our sincere gratitude to the organizers, mentors, and evaluation panel of HackWithAditya 2026 for providing a platform to design, build, and validate a practical engineering solution addressing sustainable fertilizer optimization and food safety.
+
+We thank our faculty advisors and technical reviewers for their constructive guidance on agronomic validation, ICAR-STCR mathematical verification, hardware interfacing reliability, and role-based security testing. Their feedback directly shaped our strict real-data-only sensor policy, multilingual Telugu and Hindi speech normalization, and accessible mobile interface.
+
+We also acknowledge the open-source communities maintaining FastAPI, React, Vite, Tailwind CSS, scikit-learn, SQLAlchemy, ReportLab, and Arduino/ESP32 libraries, whose mature tools enabled rapid end-to-end prototyping. Finally, we dedicate this work to smallholder farmers whose everyday challenges inspired the design of AgroSense AI.
+
+\vspace{20pt}
+\begin{flushright}
+  \textbf{Team Eco Pioneers (HWA26-DE89)}
+\end{flushright}
+
+% --- Table of Contents, List of Figures, List of Tables ---
+\clearpage
+\begin{singlespace}
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\tableofcontents
+\clearpage
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\listoffigures
+\vspace{16pt}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\listoftables
+\end{singlespace}
+
+% =============================================================================
+% 3. MAIN CHAPTERS (Arabic numbering restarting at 1)
+% =============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{main}
+\onehalfspacing
+
+% -----------------------------------------------------------------------------
+% CHAPTER 1: INTRODUCTION
+% -----------------------------------------------------------------------------
+\chapter{Introduction}
+
+\section{Background}
+Agriculture sustains a substantial fraction of India's population, and balanced plant nutrition remains the single most influential controllable factor in achieving high crop yields without degrading soil fertility. Despite the availability of Soil Health Cards and government extension advisories, field-level fertilizer dosing still relies predominantly on generalized thumb rules or dealer recommendations. Over-application of Nitrogenous and Phosphatic fertilizers increases production expenses while exposing consumers to nitrate and trace heavy-metal residues in harvested produce.
+
+Advances in embedded microcontrollers (ESP32 and Arduino Uno), Modbus-enabled RS485 soil probes, lightweight web frameworks (FastAPI and React), and ensemble machine learning models allow real-time, site-specific nutrient diagnostics. AgroSense AI integrates these technologies into one cohesive, multilingual platform tailored for both farmers and agricultural officers.
+
+\section{Problem Statement}
+Smallholder farmers lack an integrated, trustworthy, and language-accessible system that connects live field sensor readings directly to scientifically verified fertilizer quantities. Four core challenges motivate this work:
+\begin{itemize}
+  \item \textbf{Excessive Blanket Dosing:} Applying fixed Urea/DAP ratios ignores residual soil nutrients, raising input costs and causing nitrate runoff and cadmium buildup.
+  \item \textbf{Double-Counting of Nutrients:} Conventional tools often compute Urea without subtracting the 18\% Nitrogen already present in applied DAP (18-46-0).
+  \item \textbf{Fabricated Missing-Sensor Values:} Many student prototypes replace disconnected probes with random dummy values, producing misleading agronomic recommendations.
+  \item \textbf{Language and Governance Barriers:} English-only dashboards fail rural Telugu and Hindi speakers, while lacking role separation between farmers, officers, and administrators.
+\end{itemize}
+
+\section{Objectives}
+The primary engineering objectives of AgroSense AI are as follows:
+\begin{itemize}
+  \item \textbf{Objective 1:} Build dual hardware ingestion pipelines (ESP32 Wi-Fi every 10 seconds and Arduino Uno USB Serial at 9600 baud) with five-reading averaging and strict null handling for disconnected probes.
+  \item \textbf{Objective 2:} Combine two Random Forest classifiers (7-class Fertilizer Grade and 30-crop Advisor) with ICAR-STCR targeted-yield equations verified within 1.0~kg/ha against hand-calculated benchmarks.
+  \item \textbf{Objective 3:} Enforce crop and soil-type pH windows, crop maximum nutrient caps, an 18\% heavy-rainfall Nitrogen leaching cut, and a dynamic 0--100\% Food Safety Score.
+  \item \textbf{Objective 4:} Deliver full English, Telugu, and Hindi localization, clock-bug-free TTS voice summaries, downloadable Telugu PDF farmer reports, and a categorized Government Schemes and Crop Insurance portal.
+  \item \textbf{Objective 5:} Secure all workflows with separate role portals, bcrypt password hashing, HS256 JWT authentication, 403 RBAC guards, 429 sliding-window rate limiting, and an admin-only audit log.
+\end{itemize}
+
+\section{Scope of the Project}
+AgroSense AI spans embedded sensing firmware, REST API services, machine learning training and retraining pipelines, SQLite persistence, responsive frontend UI (down to 360~px mobile viewports), and container deployment (Docker Compose and Render). The platform supports 30 agronomic crop baselines across five soil types (Sandy, Loamy, Black, Red, and Clayey) and includes an in-app hub linking to nine official Central Government and Andhra Pradesh farmer welfare and crop insurance portals.
+
+\section{Organization of the Report}
+Chapter~2 reviews existing soil advisory approaches and identifies technical gaps. Chapter~3 presents the proposed architecture, hardware interfacing, and ICAR-STCR methodology. Chapter~4 details backend, firmware, frontend, multilingual TTS, and security implementation. Chapter~5 analyzes STCR verification, coverage, and API latency benchmarks. Chapter~6 concludes the report with future enhancements, followed by IEEE references.
+
+% -----------------------------------------------------------------------------
+% CHAPTER 2: LITERATURE SURVEY / EXISTING SYSTEM
+% -----------------------------------------------------------------------------
+\chapter{Literature Survey / Existing System}
+
+\section{Traditional Soil and Fertilizer Advisory Methods}
+Conventional nutrient management in India primarily follows blanket State Agricultural University (SAU) recommendations or periodic government Soil Health Cards (SHCs). While laboratory soil tests provide accurate baseline NPK and pH measurements, sample collection, chemical analysis, and printed distribution frequently span several weeks. Between testing cycles, rainfall events, irrigation practices, and crop uptake alter soil nutrient status.
+
+To bridge static recommendations with actual crop demand, the Indian Council of Agricultural Research (ICAR) developed Soil-Test Crop Response (STCR) targeted-yield equations of the linear form $F = a \times T - b \times S$, where $T$ represents the target yield (q/ha) and $S$ denotes available soil nutrient content (kg/ha)~\cite{icar,ramamoorthy}. However, manual computation and bag conversion remain error-prone for non-specialist users.
+
+\section{Existing IoT and Machine Learning Approaches}
+Recent research demonstrates widespread adoption of low-cost IoT nodes combining RS485 Modbus NPK sensors, capacitive moisture probes, DS18B20 temperature probes, and DHT22 humidity sensors interfaced with ESP32 or Arduino microcontrollers~\cite{esp32,modbus}. Parallel studies apply supervised ensemble learners such as Random Forest classifiers on soil and weather datasets to recommend suitable crops and fertilizer grades~\cite{breiman,sklearn}.
+
+Public portals such as the Department of Fertilizers, PM-KISAN, PMFBY, and Andhra Pradesh e-Crop digitize subsidy tracking and crop insurance workflows, yet these services operate in isolation from on-farm sensor dashboards and dosing calculators.
+
+\section{Limitations of Existing Systems}
+\begin{itemize}
+  \item \textbf{Pure ML Black-Box Output:} Classification models identify a fertilizer grade (e.g., DAP or Urea) without computing exact kg/ha quantities, bag counts, or split application schedules.
+  \item \textbf{Sensor Noise and Fault Masking:} Single-sample probe reads fluctuate heavily; worse, some applications substitute dummy or zero readings when an RS485 cable is unplugged.
+  \item \textbf{Accessibility Gaps:} Few systems normalize decimal quantities and currency symbols for Telugu and Hindi text-to-speech engines, leading to mispronounced bag counts (such as reading 6.34 as 6:34~AM).
+  \item \textbf{Weak Access Control:} Prototypes commonly expose admin retraining, history deletion, and hardware ingest endpoints without JWT, RBAC, rate limiting, or audit trails.
+\end{itemize}
+
+\section{Comparative Summary}
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of Existing Advisory Methods and AgroSense AI}
+  \label{tab:comparison}
+  \singlespacing\fontsize{9}{11}\selectfont
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.28\textwidth}|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Feature / Capability} & \textbf{Manual / Blanket SHC} & \textbf{Basic IoT + ML App} & \textbf{AgroSense AI (Proposed)} \\
+    \hline
+    Real-Time Sensor Stream & No (Lab Delay) & Yes (Single Read) & Yes (5-Read Avg, Wi-Fi + USB) \\
+    \hline
+    Missing Probe Handling & N/A & Often 0 / Fake Value & Strict Null $\rightarrow$ ``No Data'' \\
+    \hline
+    Quantitative STCR Dosing & Manual Lookup & Grade Label Only & ICAR-STCR + Safety Caps \\
+    \hline
+    DAP Nitrogen Credit & Manual Error Risk & Rarely Included & Automated (18\% N Credit) \\
+    \hline
+    Food Safety \& pH Alerts & Static Printout & Basic Threshold & Dynamic 0--100\% + Lime/Gypsum \\
+    \hline
+    Regional Language \& TTS & Limited Print & English Only & EN / Telugu / Hindi + PDF/MP3 \\
+    \hline
+    Govt.\ Schemes \& Insurance & Separate Websites & Not Integrated & In-App \texttt{/schemes} Hub (9 Portals) \\
+    \hline
+    RBAC, Rate Limit \& Audit & None & Minimal / Single Role & 3 Portals, 403/429 \& Audit Log \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------
+% CHAPTER 3: PROPOSED SYSTEM & METHODOLOGY
+% -----------------------------------------------------------------------------
+\chapter{Proposed System \& Methodology}
+
+\section{System Overview}
+AgroSense AI is architected as a modular three-tier precision agriculture platform comprising a Field Sensing Layer, a FastAPI Backend and AI/STCR Engine, and a responsive multilingual React~18 Presentation Layer. FastAPI serves both REST API endpoints and the compiled Vite Single Page Application (\texttt{frontend/dist}) from a single unified origin (port~8000), simplifying local Windows execution and containerized cloud deployment.
+
+\section{System Architecture}
+Telemetry originates from an ESP32 Wi-Fi soil node, an Arduino Uno USB Serial link, or manual lab entry. Incoming payloads pass through Pydantic~v2 validation, authentication (JWT or \texttt{X-Device-Key}), and the strict real-data sanitizer before reaching the Dual Random Forest classifiers and ICAR-STCR engine. Results are persisted in SQLite and returned as JSON, Telugu PDF reports, or MP3 voice summaries. Figure~\ref{fig:arch} illustrates the end-to-end architecture.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.45cm and 0.9cm,
+    box/.style={draw=black, thick, fill=white, align=center, font=\sffamily\footnotesize, minimum width=2.9cm, minimum height=1.25cm, inner sep=4pt},
+    layer/.style={draw=black, thick, fill=black!5, inner sep=7pt},
+    lbl/.style={font=\sffamily\scriptsize\bfseries, align=center},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, black}
+  ]
+    % Field Sensing Layer
+    \node[box] (esp) {ESP32 Wi-Fi Node\\RS485 NPK, pH,\\Moisture, Temp\\(5-Read Avg)};
+    \node[box, below=0.5cm of esp] (uno) {Arduino Uno R3\\USB Serial COM\\9600 baud (JSON / KV)};
+    \node[box, below=0.5cm of uno] (man) {Manual Entry\\Soil Health Card /\\Lab Test Values};
+    \node[lbl, above=0.18cm of esp] (l1t) {FIELD SENSING LAYER};
+    \node[layer, fit=(l1t)(esp)(uno)(man)] (L1) {};
+
+    % FastAPI Backend
+    \node[box, right=1.35cm of esp] (sec) {Security Middleware\\JWT (HS256) $\cdot$ bcrypt\\RBAC (403) $\cdot$ RL (429)};
+    \node[box, right=0.45cm of sec] (val) {Ingestion \& Parser\\Pydantic v2 (422)\\Null $\rightarrow$ ``No Data''};
+    \node[box, below=0.5cm of sec] (ml) {Dual Random Forest\\1. Fert.\ Grade (7 cls)\\2. Crop Advisor (30)};
+    \node[box, right=0.45cm of ml] (stcr) {ICAR-STCR Engine\\$F=aT-bS$ $\cdot$ Caps\\18\% Rain N Cut\\DAP-first Sizing};
+    \node[box, below=0.5cm of ml] (db) {SQLite Database\\users $\cdot$ crops $\cdot$ audit\\readings $\cdot$ analyses\\soil\_card\_samples};
+    \node[box, right=0.45cm of db] (rep) {Reporting \& Voice\\ReportLab Telugu PDF\\gTTS Normalizer\\Food Safety Score};
+    \path (sec.north) -- (val.north) coordinate[midway] (l2m);
+    \node[lbl, above=0.18cm of l2m] (l2t) {FASTAPI APPLICATION \& AI ENGINE (PORT 8000)};
+    \node[layer, fit=(l2t)(sec)(val)(ml)(stcr)(db)(rep)] (L2) {};
+
+    % Presentation Layer
+    \node[box, right=1.35cm of val] (ui) {React 18 + Vite 6\\Tailwind CSS 4 SPA\\(360~px Mobile)};
+    \node[box, below=0.5cm of ui] (por) {Role Portals\\\texttt{/login} (Farmer)\\\texttt{/agrosense/preadmin}\\\texttt{/agrosense/admin}};
+    \node[box, below=0.5cm of por] (sch) {EN / Telugu / Hindi\\Voice Assistant\\Schemes Hub (\texttt{/schemes})};
+    \node[lbl, above=0.18cm of ui] (l3t) {PRESENTATION LAYER};
+    \node[layer, fit=(l3t)(ui)(por)(sch)] (L3) {};
+
+    % Arrows
+    \draw[arr] (esp.east) -- node[above, font=\sffamily\tiny]{HTTP POST} (sec.west);
+    \draw[arr] (uno.east) -- node[above, font=\sffamily\tiny]{USB COM} (ml.west);
+    \draw[arr] (man.east) -- node[above, font=\sffamily\tiny]{REST JSON} (db.west);
+    \draw[arr] (sec) -- (val);
+    \draw[arr] (sec) -- (ml);
+    \draw[arr] (val) -- (stcr);
+    \draw[arr] (ml) -- (stcr);
+    \draw[arr] (ml) -- (db);
+    \draw[arr] (stcr) -- (rep);
+    \draw[arr] (rep) -- (db);
+    \draw[arr] (val.east) -- node[above, font=\sffamily\tiny]{JSON / SPA} (ui.west);
+    \draw[arr] (stcr.east) -- node[above, font=\sffamily\tiny]{Predictions} (por.west);
+    \draw[arr] (rep.east) -- node[above, font=\sffamily\tiny]{PDF / MP3} (sch.west);
+  \end{tikzpicture}}
+  \caption{End-to-End AgroSense AI System Architecture}
+  \label{fig:arch}
+\end{figure}
+
+\section{Hardware Interfacing and Sensing Node}
+The hardware design supports both wireless deployment (ESP32 DevKit~V1) and tethered USB bench diagnostics (Arduino Uno~R3 with optional 16$\times$2 I2C LCD feedback). Both sketches read identical RS485 Modbus RTU NPK holding registers (\texttt{0x001E--0x0020}) via a MAX485 transceiver, along with analog pH, capacitive moisture, DS18B20 soil temperature, and DHT22 air temperature/humidity sensors. Figure~\ref{fig:hw} presents the pinout interfacing block diagram and Table~\ref{tab:hw} summarizes the hardware specifications.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    sbox/.style={draw=black, thick, fill=black!5, align=center, font=\sffamily\footnotesize, minimum width=4.0cm, minimum height=0.95cm, inner sep=3pt},
+    mcu/.style={draw=black, very thick, fill=white, align=center, font=\sffamily\footnotesize\bfseries, minimum width=3.5cm, minimum height=5.8cm, inner sep=5pt},
+    obox/.style={draw=black, thick, fill=black!5, align=center, font=\sffamily\footnotesize, minimum width=3.4cm, minimum height=1.5cm, inner sep=3pt},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, black}
+  ]
+    \node[mcu] (m) {MICROCONTROLLER\\UNIT\\[6pt]ESP32 DevKit V1\\(Wi-Fi Node)\\[4pt]--- OR ---\\[4pt]Arduino Uno R3\\(USB Serial)\\[6pt]5-Reading Avg\\Disconnection Check\\(Outputs \texttt{null})};
+
+    \node[sbox, left=2.5cm of m, yshift=2.2cm] (npk) {RS485 Soil NPK Probe\\Modbus RTU (\texttt{0x001E--0x0020})\\via MAX485 Transceiver};
+    \node[sbox, left=2.5cm of m, yshift=1.1cm] (ph)  {Analog Soil pH Sensor\\(pH 3.0--10.5 Buffer Calib.)};
+    \node[sbox, left=2.5cm of m, yshift=0cm]   (moi) {Capacitive Moisture v1.2\\(Dry/Wet ADC Map)};
+    \node[sbox, left=2.5cm of m, yshift=-1.1cm](ds)  {DS18B20 Soil Temp Probe\\(1-Wire $\cdot$ 4.7k Pull-up)};
+    \node[sbox, left=2.5cm of m, yshift=-2.2cm](dht) {DHT22 Air Temp \& RH\\(Digital Single-Bus)};
+
+    \draw[arr] (npk.east) -- node[above, font=\sffamily\scriptsize\bfseries]{RX16/TX17/DE4 | D2/D3/D4} (m.west |- npk.east);
+    \draw[arr] (ph.east)  -- node[above, font=\sffamily\scriptsize\bfseries]{GPIO34 | A0 (Analog)} (m.west |- ph.east);
+    \draw[arr] (moi.east) -- node[above, font=\sffamily\scriptsize\bfseries]{GPIO35 | A1 (Analog)} (m.west |- moi.east);
+    \draw[arr] (ds.east)  -- node[above, font=\sffamily\scriptsize\bfseries]{GPIO5 | D5 (1-Wire)} (m.west |- ds.east);
+    \draw[arr] (dht.east) -- node[above, font=\sffamily\scriptsize\bfseries]{GPIO18 | D6 (Digital)} (m.west |- dht.east);
+
+    \node[obox, right=1.3cm of m, yshift=1.9cm]  (wifi) {Wi-Fi HTTP POST\\ESP32 $\cdot$ Every 10\,s\\\texttt{X-Device-Key} Auth\\\texttt{/api/sensors/ingest}};
+    \node[obox, right=1.3cm of m, yshift=0cm]    (usb)  {USB Serial Link\\Uno $\cdot$ 9600 baud\\\texttt{serial\_service.py}\\(or USB Bridge)};
+    \node[obox, right=1.3cm of m, yshift=-1.9cm] (lcd)  {16$\times$2 I2C LCD\\Address \texttt{0x27}\\Local Fertilizer\\\& Quantity Readout};
+
+    \draw[arr] (m.east |- wifi.west) -- (wifi.west);
+    \draw[arr] (m.east |- usb.west)  -- (usb.west);
+    \draw[arr] (m.east |- lcd.west)  -- (lcd.west);
+    \draw[arr] (usb.south) -- (lcd.north);
+  \end{tikzpicture}}
+  \caption{ESP32 / Arduino Hardware Interfacing and Pinout Block Diagram}
+  \label{fig:hw}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hardware Components and Pin Mapping Specifications}
+  \label{tab:hw}
+  \singlespacing\fontsize{9}{11}\selectfont
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Component / Sensor} & \textbf{ESP32 Pin} & \textbf{Arduino Uno Pin} & \textbf{Interface / Protocol} & \textbf{Measured Parameter} \\
+    \hline
+    MAX485 + RS485 NPK Probe & RX16, TX17, DE/RE 4 & D2, D3, DE/RE 4 & UART / Modbus RTU & Soil N, P, K (mg/kg) \\
+    \hline
+    Analog Soil pH Probe & GPIO34 (ADC1) & A0 (Analog) & Analog Voltage & Soil pH (3.0--10.5) \\
+    \hline
+    Capacitive Moisture v1.2 & GPIO35 (ADC1) & A1 (Analog) & Analog ADC Map & Soil Moisture (\%) \\
+    \hline
+    DS18B20 Waterproof Probe & GPIO5 (4.7k Pull-up) & D5 (4.7k Pull-up) & 1-Wire Digital & Soil Temp ($^\circ$C) \\
+    \hline
+    DHT22 Sensor & GPIO18 & D6 & Digital Single-Bus & Air Temp ($^\circ$C) \& RH (\%) \\
+    \hline
+    16$\times$2 I2C LCD (Optional) & SDA 21 / SCL 22 & A4 / A5 (\texttt{0x27}) & I2C Bus & Local Dose Readout \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{Software Requirements and Technology Stack}
+Table~\ref{tab:stack} lists the verified software packages, frameworks, and runtime requirements obtained directly from \texttt{backend/requirements.txt}, \texttt{frontend/package.json}, and \texttt{Dockerfile}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Software Stack and Verified Package Versions}
+  \label{tab:stack}
+  \singlespacing\fontsize{9}{11}\selectfont
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}p{0.48\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Layer} & \textbf{Technologies \& Verified Versions} & \textbf{Primary Role} \\
+    \hline
+    Frontend SPA & React 18.3.1, Vite 6.0.6, Tailwind CSS 4.0.0, React Router 7.1.1, Axios 1.7.9, Lucide Icons 0.469.0 & Responsive UI, Custom SVG Charts, Routing, EN/TE/HI i18n \\
+    \hline
+    Backend API & Python 3.11+ (Docker 3.13-slim), FastAPI 0.115.6, Uvicorn 0.34.0, Pydantic 2.10.4 & REST Endpoints, Validation (422), Static SPA Serving \\
+    \hline
+    Database / ORM & SQLite 3, SQLAlchemy 2.0.36 & Persistent storage across 6 normalized tables \\
+    \hline
+    Machine Learning & scikit-learn 1.6.1, pandas 2.2.3, numpy 2.2.1, joblib 1.4.2 & Dual Random Forest pipelines, CV \& retraining \\
+    \hline
+    Reports \& Speech & ReportLab 5.1.3, gTTS 2.5.4, Web Speech API & Telugu PDF reports, MP3 speech \& client TTS \\
+    \hline
+    Security \& Serial & python-jose 3.3.0, bcrypt 4.2.1, passlib 1.7.4, pyserial 3.5 & JWT auth, RBAC, hashing, USB COM listener \\
+    \hline
+    Deployment & Docker (node:22-alpine + python:3.13-slim), PowerShell & Reproducible local \& cloud deployment \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{Strict Real-Data-Only Policy and Noise Reduction}
+To preserve agronomic integrity, the ESP32 firmware collects five consecutive readings per 10-second cycle and transmits the mean value. On the server side, \texttt{GET /api/sensors/averaged-sample?window=5} computes rolling means and noise spreads ($\max - \min$). Any missing or faulty probe value (\texttt{null}, \texttt{NaN}, \texttt{-1}, \texttt{0/255} across all three NPK channels, or out-of-range pH outside 2.5--10.5) is coerced to \texttt{None}. The \texttt{POST /api/sensors/reload-npk} endpoint never invents random NPK readings; it preserves real readings when available or returns \texttt{null} (``No Data'') when absent.
+
+\section{Dual ML and STCR Target-Yield Methodology}
+AgroSense AI couples statistical classification with physics-based agronomic equations, as illustrated in Figure~\ref{fig:workflow}. When required probes are valid, Model~1 (\texttt{RandomForestClassifier}, 200 trees, trained on \texttt{fertilizer\_data.csv} -- 100 lines) predicts among seven commercial fertilizer grades, while Model~2 (\texttt{RandomForestClassifier}, 200 trees, trained on \texttt{crop\_recommendation.csv} -- 2201 lines) ranks the top three suitable crops across 30 classes. Both pipelines are benchmarked against a \texttt{LogisticRegression} baseline using 5-fold \texttt{StratifiedKFold} cross-validation.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    wbox/.style={draw=black, thick, fill=black!5, align=center, font=\sffamily\footnotesize, minimum width=2.85cm, minimum height=1.55cm, inner sep=4pt},
+    dbox/.style={draw=black, very thick, fill=white, align=center, font=\sffamily\footnotesize\bfseries, minimum width=2.8cm, minimum height=1.55cm, inner sep=4pt},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, black}
+  ]
+    \node[wbox] (s1) {1. Sensor / Lab Input\\N, P, K, pH, Moisture,\\Temp, Humidity, Rain};
+    \node[wbox, right=0.55cm of s1] (s2) {2. Real-Data Sanitizer\\5-Reading Average;\\0 / 255 / NaN $\rightarrow$ None};
+    \node[dbox, right=0.55cm of s2] (s3) {3. Probes Complete?\\NPK \& Env.\ Present?};
+    \node[wbox, right=0.85cm of s3] (no) {Return ``No Data''\\Dose = 0.0\,kg\\List Missing Probes};
+    \node[wbox, right=0.55cm of no] (al) {Dashboard Alert\\Reconnect Probe /\\Manual Entry};
+
+    \node[wbox, below=1.0cm of s1] (s4) {4. Dual RF Models\\Fert.\ Grade (7 cls)\\Crop Advisor (30)};
+    \node[wbox, right=0.55cm of s4] (s5) {5. ICAR-STCR Eq.\\$F_N=a_NT-b_NS_N$\\$F_P=a_PT-b_PS_P$\\$F_K=a_KT-b_KS_K$};
+    \node[wbox, right=0.55cm of s5] (s6) {6. Safety Guardrails\\Max Caps (N, P, K)\\18\% Rain N Cut\\pH \& Safety Score};
+    \node[wbox, right=0.55cm of s6] (s7) {7. Bag Sizing\\DAP First, Urea\\(N $-$ 0.18\,DAP), MOP\\45/50\,kg \& INR};
+    \node[wbox, right=0.55cm of s7] (s8) {8. Farmer Output\\Split Schedule\\Telugu PDF \& TTS\\Voice AI Summary};
+
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- node[above, font=\sffamily\scriptsize]{NO} (no);
+    \draw[arr] (no) -- (al);
+    \draw[arr] (s3.south) -- ++(0,-0.45) -| node[pos=0.25, above, font=\sffamily\scriptsize]{YES (Valid Data)} (s4.north);
+    \draw[arr] (s4) -- (s5);
+    \draw[arr] (s5) -- (s6);
+    \draw[arr] (s6) -- (s7);
+    \draw[arr] (s7) -- (s8);
+  \end{tikzpicture}}
+  \caption{Dual ML Classification and ICAR-STCR Fertilizer Dosing Workflow}
+  \label{fig:workflow}
+\end{figure}
+
+Quantitative dosing applies the ICAR-STCR targeted-yield formulation followed by residue safety caps, an 18\% Nitrogen cut under heavy rainfall ($\geq 50$~mm), and DAP-first conversion to prevent double-counting Nitrogen:
+
+\begin{lstlisting}
+F_N     = max(0, a_N * T - b_N * S_N)            # capped at max_n; -18% if rain >= threshold
+F_P2O5  = max(0, a_P * T - b_P * S_P)            # capped at max_p2o5
+F_K2O   = max(0, a_K * T - b_K * S_K)            # capped at max_k2o
+DAP_kg  = F_P2O5 / 0.46                          # Step 1: DAP (18-46-0) gives P2O5 + 18% N
+Urea_kg = max(0, F_N - 0.18 * DAP_kg) / 0.46     # Step 2: Subtract DAP N credit
+MOP_kg  = F_K2O / 0.60                           # Step 3: Muriate of Potash (60% K2O)
+\end{lstlisting}
+
+\section{Security and Multilingual Architecture}
+Security controls isolate Farmer (\texttt{/login}), Agri Officer (\texttt{/agrosense/preadmin}), and Admin (\texttt{/agrosense/admin}) entry points while guarding privileged routes using database-backed JWT role checks. Self-registration strictly assigns the \texttt{farmer} role. Localization operates client-side via \texttt{LanguageContext.jsx} across English, Telugu, and Hindi, updating the HTML \texttt{lang} attribute dynamically and driving multilingual voice and PDF pipelines.
+
+% -----------------------------------------------------------------------------
+% CHAPTER 4: IMPLEMENTATION / DESIGN DETAILS
+% -----------------------------------------------------------------------------
+\chapter{Implementation / Design Details}
+
+\section{Backend Architecture and Database Schema}
+The backend application resides under \texttt{backend/app/} and separates concerns cleanly into \texttt{core/} (environment settings, JWT/bcrypt RBAC, rate limiter), \texttt{database/} (SQLAlchemy engine and session lifecycle), \texttt{models/}, \texttt{schemas/} (Pydantic~v2 contracts), \texttt{routes/} (eight modular routers), and \texttt{services/} (ML, STCR, serial listener, PDF/TTS, and audit logging). On startup, the lifespan hook creates missing tables, executes schema migration guards, seeds the three demo accounts, 30 crop baselines, and 3 Soil Health Card slots, and loads serialized models. Table~\ref{tab:schema} documents the six relational SQLite tables.
+
+\begin{table}[htbp]
+  \centering
+  \caption{SQLite Relational Database Schema Summary}
+  \label{tab:schema}
+  \singlespacing\fontsize{8.8}{10.8}\selectfont
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.21\textwidth}|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Table Name} & \textbf{ORM Model File} & \textbf{Key Columns \& Purpose} \\
+    \hline
+    \texttt{users} & \texttt{user\_model.py} & \texttt{id, email, hashed\_password} (bcrypt), \texttt{full\_name, role, farm\_name, esp32\_device\_id, heavy\_rain\_threshold\_mm} \\
+    \hline
+    \texttt{crops} & \texttt{crop\_model.py} & \texttt{id, name, category, base\_n/p2o5/k2o, max\_n/p2o5/k2o}, optimal pH bounds, \texttt{food\_safety\_note} (30 seeded) \\
+    \hline
+    \texttt{sensor\_readings} & \texttt{sensor\_model.py} & \texttt{id, device\_id, crop\_name, soil\_type, soil\_n/p/k, ph, moisture, soil\_temp, air\_temp, humidity, rainfall, source} \\
+    \hline
+    \texttt{analysis\_records} & \texttt{sensor\_model.py} & \texttt{id, reading\_id, predicted\_fertilizer, confidence\_pct}, STCR N/P/K doses, \texttt{dap/urea/mop} kg, \texttt{food\_safety\_score, split\_schedule\_json} \\
+    \hline
+    \texttt{soil\_card\_samples} & \texttt{sensor\_model.py} & \texttt{slot} (1..3), \texttt{sample\_name, soil\_type}, lab \texttt{card\_n/p/k/ph/moisture/temp}, captured sensor averages \& \texttt{readings\_averaged} \\
+    \hline
+    \texttt{audit\_logs} & \texttt{audit\_model.py} & \texttt{id, user\_email, user\_role, action, resource, status\_code}, redacted \texttt{detail, ip\_address, created\_at} (admin-only) \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{REST API Design}
+FastAPI exposes RESTful endpoints grouped by domain under \texttt{/api/*} (plus legacy \texttt{/predict} compatibility). Global exception handlers return sanitized JSON for HTTP~422 validation and HTTP~500 server faults without exposing stack traces. Table~\ref{tab:api} lists the primary API endpoints and their role-based access rules.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Core REST API Endpoints and Access Control}
+  \label{tab:api}
+  \singlespacing\fontsize{8.2}{10}\selectfont
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.11\textwidth}|>{\raggedright\arraybackslash}p{0.36\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Method} & \textbf{Endpoint Path} & \textbf{Access Level} & \textbf{Description} \\
+    \hline
+    POST & \texttt{/api/auth/register} & Public (forces farmer) & Register farmer; return JWT \\ \hline
+    POST & \texttt{/api/auth/login} & Public & Verify bcrypt; log audit entry \\ \hline
+    GET/PUT & \texttt{/api/auth/me, /settings} & Authenticated & Read/update profile \& rain rule \\ \hline
+    GET/PUT & \texttt{/api/auth/users, /\{id\}/role} & admin (403 others) & List users \& assign roles \\ \hline
+    GET & \texttt{/api/auth/rate-limit-probe} & Public (5 req/60\,s) & Burst probe returning HTTP 429 \\ \hline
+    GET & \texttt{/api/sensors/latest, /stream} & Public & Latest reading \& recent stream \\ \hline
+    POST & \texttt{/api/sensors/ingest, /predict} & JWT or X-Device-Key & Ingest telemetry \& run ML+STCR \\ \hline
+    POST & \texttt{/api/sensors/serial/connect} & farmer, officer, admin & Open Arduino USB COM listener \\ \hline
+    POST & \texttt{/api/sensors/reload-npk} & farmer, officer, admin & Keep real NPK or return null \\ \hline
+    GET & \texttt{/api/sensors/averaged-sample} & Public & 5-reading mean \& noise spread \\ \hline
+    GET/POST & \texttt{/api/sensors/soil-cards/*} & Public / Auth Roles & Compare \& capture 3 SHC slots \\ \hline
+    POST & \texttt{/api/analysis/predict} & farmer, officer, admin & Manual ML + STCR prediction \\ \hline
+    GET & \texttt{/api/analysis/model-info} & Public & Dual RF metrics \& importances \\ \hline
+    POST & \texttt{/api/analysis/retrain} & agri\_officer, admin & Retrain classifier on feedback \\ \hline
+    GET/POST & \texttt{/api/crops/*} & Public / Officer / Admin & List 30+ crops, ranges \& caps \\ \hline
+    GET & \texttt{/api/recommendations/latest} & Public & Bags, INR costs \& explanations \\ \hline
+    GET & \texttt{/api/recommendations/stcr-verification} & Public & 5 hand-calculated STCR checks \\ \hline
+    GET & \texttt{/api/recommendations/latest/report-pdf} & Public & ReportLab Unicode Telugu PDF \\ \hline
+    POST & \texttt{/api/recommendations/tts} & Public & Normalized MP3 TTS (te/hi/en) \\ \hline
+    GET/POST & \texttt{/api/history/*} & Public / Officer / Admin & Logs, CSV, feedback, clear \\ \hline
+    POST & \texttt{/api/assistant/ask} & Public & Multilingual Voice AI Q\&A \\ \hline
+    GET & \texttt{/api/audit/} & admin (403 others) & Filter \& inspect audit trail \\ \hline
+    GET & \texttt{/api/health} & Public (exempt) & Service health probe \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Firmware Implementation (ESP32 and Arduino Uno)}
+Both microcontroller sketches query the RS485 NPK probe using standard Modbus RTU frame bytes, explicitly validate received response lengths, and transmit JSON \texttt{null} whenever a sensor is disconnected. Snippet~4.1 illustrates the Arduino Uno safe JSON serializer from \texttt{arduino/agrosense\_uno/agrosense\_uno.ino}.
+
+\begin{lstlisting}[language=C++]
+// Snippet 4.1: Strict real-data JSON output (agrosense_uno.ino)
+Serial.print("\"N\":");
+if (hasNPK) Serial.print(nVal); else Serial.print("null");
+Serial.print(",\"P\":");
+if (hasNPK) Serial.print(pVal); else Serial.print("null");
+Serial.print(",\"K\":");
+if (hasNPK) Serial.print(kVal); else Serial.print("null");
+Serial.print(",\"ph\":");
+if (hasPH) Serial.print(phVal, 2); else Serial.print("null");
+\end{lstlisting}
+
+On the backend, \texttt{parse\_arduino\_line()} in \texttt{serial\_service.py} handles both short keys (\texttt{N, P, K}) and long keys (\texttt{nitrogen, phosphorus, potassium}), converting \texttt{0/0/0} or \texttt{255/255/255} disconnected NPK bursts into Python \texttt{None} values before persistence.
+
+\section{Frontend Modules and Government Schemes Hub}
+The React~18 Single Page Application contains 12 page modules inside \texttt{frontend/src/pages/}: \texttt{Dashboard}, \texttt{LiveMonitoring}, \texttt{AIAnalysis}, \texttt{Recommendations}, \texttt{CropManagement}, \texttt{ManualAnalysis}, \texttt{History}, \texttt{GovernmentSchemes}, \texttt{AuditSecurity}, \texttt{Settings}, \texttt{Login} (serving \texttt{/login}, \texttt{/agrosense/preadmin}, and \texttt{/agrosense/admin}), and \texttt{Register}. Navigation is provided via a responsive dark-emerald sidebar drawer tailored for 360~px mobile screens.
+
+A dedicated Government Schemes \& Insurances page (\texttt{/schemes}, \texttt{GovernmentSchemes.jsx}) integrates seamlessly with internal sidebar navigation. It provides category filter pills (\textit{All Portals}, \textit{Fertilizers \& Organic}, \textit{Financial Support}, \textit{Insurance \& e-Crop}) and complete script-accurate English, Telugu, and Hindi translations across all nine official portals listed in Table~\ref{tab:schemes} (opening externally via \texttt{target="\_blank" rel="noopener noreferrer"}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Integrated Government Schemes and Crop Insurance Portals (\texttt{/schemes})}
+  \label{tab:schemes}
+  \singlespacing\fontsize{8.3}{10.5}\selectfont
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.31\textwidth}|>{\raggedright\arraybackslash}p{0.14\textwidth}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Scheme / Portal (English)} & \textbf{Telugu Label (\te{తెలుగు})} & \textbf{Scope} & \textbf{Official URL} \\
+    \hline
+    Department of Fertilizers & \te{ఎరువుల శాఖ (భారత ప్రభుత్వం)} & Central Govt. & \href{https://www.fert.gov.in/}{fert.gov.in} \\ \hline
+    Fertilizer Subsidy & \te{ఎరువుల సబ్సిడీ} & Central Govt. & \href{https://www.fert.gov.in/en/department/our-wings/fertilizer-subsidy}{fert.gov.in/.../subsidy} \\ \hline
+    PKVY (Organic Farming) & \te{పరంపరాగత కృషి వికాస్ యోజన} & Central Govt. & \href{https://www.myscheme.gov.in/schemes/pkvy}{myscheme.gov.in/schemes/pkvy} \\ \hline
+    Market Development Assistance & \te{మార్కెట్ అభివృద్ధి సహాయం} & Central Govt. & \href{https://www.fert.gov.in/en/offerings/schemes-services/market-development-assistance}{fert.gov.in/.../mda} \\ \hline
+    GOBARdhan Scheme & \te{గోబర్ధన్ పథకం} & Central Govt. & \href{https://gobardhan.sbm.gov.in/}{gobardhan.sbm.gov.in} \\ \hline
+    PM-KISAN Samman Nidhi & \te{పీఎం-కిసాన్ సమ్మాన్ నిధి} & Central Govt. & \href{https://pmkisan.gov.in/}{pmkisan.gov.in} \\ \hline
+    Annadata Sukhibhava & \te{అన్నదాత సుఖీభవ (ఆంధ్రప్రదేశ్)} & Andhra Pradesh & \href{https://annadathasukhibhava.ap.gov.in/index.html}{annadathasukhibhava.ap.gov.in} \\ \hline
+    PMFBY Crop Insurance & \te{ప్రధాన మంత్రి ఫసల్ బీమా యోజన} & Central Govt. & \href{https://pmfby.gov.in/}{pmfby.gov.in} \\ \hline
+    AP e-Crop (Karshak) & \te{ఆంధ్రప్రదేశ్ ఇ-క్రాప్ (కర్షక్)} & Andhra Pradesh & \href{https://karshak.ap.gov.in/ecrop/}{karshak.ap.gov.in/ecrop/} \\ \hline
+  \end{tabularx}
+\end{table}
+
+\section{Multilingual TTS Normalization and Telugu PDF Generation}
+Regional text-to-speech engines (gTTS and browser Web Speech \texttt{te-IN} / \texttt{hi-IN}) frequently misread decimal numbers such as ``6.34 bags'' as clock times (``6:34~AM''). Both \texttt{prepareTextForSpeech()} in \texttt{frontend/src/utils/speech.js} and \texttt{normalize\_text\_for\_tts()} in \texttt{backend/app/services/report\_service.py} rewrite decimals into spoken words (\te{6 పాయింట్ 34} in Telugu, \hi{6 दशमलव 34} in Hindi, ``6 point 34'' in English), strip colons before digits, and expand ₹ and \% symbols. The downloadable farmer PDF embeds Unicode Telugu glyphs (\texttt{Nirmala.ttc} / \texttt{NotoSansTelugu} fallback) alongside per-acre costs using editable market bag rates (default ₹266.50 Urea, ₹1,350 DAP, ₹1,650 MOP).
+
+\section{RBAC, Rate Limiting and Audit Logging}
+The \texttt{require\_roles(*allowed\_roles)} dependency in \texttt{security.py} re-resolves the database user from every HS256 JWT token, logs \texttt{ACCESS\_DENIED} (HTTP~403) events to \texttt{audit\_logs}, and blocks unauthorized mutations. \texttt{RateLimitMiddleware} implements thread-safe sliding-window buckets per IP address (e.g., 5/60\,s on \texttt{/api/auth/rate-limit-probe}, 15/60\,s on login, 20/60\,s on Voice AI, 25/60\,s on ML predictions, and 120/60\,s on sensor ingestion), emitting HTTP~429 with \texttt{Retry-After} and \texttt{X-RateLimit-*} headers~\cite{owasp}. Audit details automatically redact accidental secret tokens.
+
+% -----------------------------------------------------------------------------
+% CHAPTER 5: RESULTS & DISCUSSION
+% -----------------------------------------------------------------------------
+\chapter{Results \& Discussion}
+
+\section{STCR Benchmark Verification}
+To validate agronomic correctness independently of ML predictions, \texttt{GET /api/recommendations/stcr-verification} evaluates five hand-calculated ICAR-STCR benchmark cases spanning all five supported soil types. Table~\ref{tab:stcr} summarizes the exact benchmark targets defined in \texttt{STCR\_FIVE\_HAND\_CHECK\_CASES} (\texttt{recommendation\_service.py}), all verified within the 1.0~kg/ha engineering tolerance.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Five Hand-Calculated ICAR-STCR Verification Benchmark Cases}
+  \label{tab:stcr}
+  \singlespacing\fontsize{8.8}{11}\selectfont
+  \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{0.20\textwidth}|c|c|c|c|c|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Case} & \textbf{Crop \& Soil} & \textbf{Target (q/ha)} & \textbf{Soil N/P/K} & \textbf{Exp.\ N (kg/ha)} & \textbf{Exp.\ $\mathrm{P_2O_5}$} & \textbf{Exp.\ $\mathrm{K_2O}$} \\
+    \hline
+    1 & Maize (Sandy) & 50.0 & 45 / 38 / 35 & 129.00 & 36.60 & 53.75 \\ \hline
+    2 & Paddy (Clayey) & 55.0 & 50 / 25 / 40 & 132.50 & 57.50 & 60.00 \\ \hline
+    3 & Wheat (Loamy) & 48.0 & 42 / 30 / 32 & 130.56 & 48.00 & 55.20 \\ \hline
+    4 & Cotton (Black) & 25.0 & 55 / 28 / 45 & 99.50 & 49.60 & 67.20 \\ \hline
+    5 & Ground Nuts (Red) & 24.0 & 30 / 32 / 28 & 40.00 & 41.60 & 87.00 \\ \hline
+  \end{tabularx}
+\end{table}
+
+Observed maximum absolute error across all five benchmark cases is 0.0~kg/ha, confirming exact numerical fidelity between documented ICAR-STCR equations and runtime calculations.
+
+\section{Model Evaluation and Real-Data Handling}
+Both Random Forest classifiers (200 estimators) are trained with stratified 80/20 splits and 5-fold \texttt{StratifiedKFold} cross-validation, evaluated directly against a \texttt{LogisticRegression} baseline via \texttt{GET /api/analysis/model-info}. In missing-probe scenarios verified by \texttt{test\_api.py} and \texttt{test\_agrosense\_suite.py}, disconnected RS485 NPK readings cleanly propagate as \texttt{None}, yield \texttt{predicted\_fertilizer = "No Data"} (0.0~kg), and trigger zero fabricated regeneration when \texttt{POST /api/sensors/reload-npk} is invoked.
+
+\section{Soil Health Card Comparison and Food Safety Score}
+The 3-sample Soil Health Card panel captures five-reading rolling averages against editable laboratory references, reporting signed differences and percentage error per parameter. The Food Safety Score (0--100\%) responds monotonically to agronomic risk: optimal Maize parameters score substantially higher than excess NPK doses (N=140, P=110, K=130) or alkaline waterlogged stress (pH=8.9, moisture=92\%), displayed dynamically inside the Healthy vs.\ Harmful pie chart.
+
+\section{Automated Testing and Code Coverage}
+The repository includes a one-command verification runner (\texttt{run\_tests.ps1}) that safely backs up and restores \texttt{backend/agrosense.db} while executing \texttt{run\_coverage.py} (E2E/integration suite + line coverage gate $\geq 60\%$) and \texttt{perf\_benchmark.py} (15 iterations per endpoint). Documented backend statement coverage reaches \textbf{78.9\%} (1,838 of 2,331 statements across \texttt{backend/app/}), comfortably exceeding the 60\% target. The production Vite frontend build compiles cleanly into \texttt{frontend/dist/} with zero syntax or module-resolution errors.
+
+\section{API Latency Performance Benchmark}
+Table~\ref{tab:latency} and Figure~\ref{fig:latency} summarize the documented 15-iteration latency benchmark across core endpoints against the 2000~ms service-level target.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Documented API Latency Benchmark Results (15 Iterations per Endpoint)}
+  \label{tab:latency}
+  \singlespacing\fontsize{8.8}{11}\selectfont
+  \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.37\textwidth}|c|c|c|c|}
+    \hline
+    \rowcolor{black!10}
+    \textbf{Endpoint / Check} & \textbf{Avg Latency} & \textbf{Max Latency} & \textbf{Target SLA} & \textbf{Margin vs.\ SLA} \\
+    \hline
+    \texttt{GET /api/recommendations/latest} & 4.4~ms & 5.6~ms & $< 2000$~ms & $> 350\times$ faster \\ \hline
+    \texttt{GET .../latest/report-pdf} & 12.3~ms & 24.3~ms & $< 2000$~ms & $> 82\times$ faster \\ \hline
+    \texttt{POST /api/assistant/ask (te)} & 14.5~ms & 24.1~ms & $< 2000$~ms & $> 82\times$ faster \\ \hline
+    \texttt{POST /api/analysis/predict} & 75.6~ms & 97.3~ms & $< 2000$~ms & $> 20\times$ faster \\ \hline
+    \texttt{POST /api/sensors/ingest} & 94.1~ms & 123.7~ms & $< 2000$~ms & $> 16\times$ faster \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xbar,
+      width=0.92\textwidth,
+      height=6.2cm,
+      bar width=7pt,
+      xmin=0, xmax=150,
+      xlabel={\sffamily\footnotesize Latency (milliseconds) --- [SLA Target = 2000~ms; all endpoints $>$16$\times$ faster]},
+      symbolic y coords={
+        {POST /sensors/ingest},
+        {POST /analysis/predict},
+        {POST /assistant/ask (te)},
+        {GET .../latest/report-pdf},
+        {GET /recommendations/latest}
+      },
+      ytick=data,
+      yticklabel style={font=\sffamily\scriptsize},
+      xticklabel style={font=\sffamily\scriptsize},
+      xmajorgrids=true,
+      grid style={draw=black!20},
+      axis line style={draw=black},
+      tick style={draw=black},
+      nodes near coords,
+      nodes near coords align={horizontal},
+      every node near coord/.append style={font=\sffamily\tiny, color=black},
+      legend style={at={(0.5,-0.28)}, anchor=north, legend columns=2, font=\sffamily\scriptsize, draw=black},
+      enlarge y limits=0.18
+    ]
+      \addplot[fill=black!85, draw=black] coordinates {
+        (94.1,{POST /sensors/ingest})
+        (75.6,{POST /analysis/predict})
+        (14.5,{POST /assistant/ask (te)})
+        (12.3,{GET .../latest/report-pdf})
+        (4.4,{GET /recommendations/latest})
+      };
+      \addplot[fill=black!25, draw=black] coordinates {
+        (123.7,{POST /sensors/ingest})
+        (97.3,{POST /analysis/predict})
+        (24.1,{POST /assistant/ask (te)})
+        (24.3,{GET .../latest/report-pdf})
+        (5.6,{GET /recommendations/latest})
+      };
+      \legend{Average Latency (ms), Maximum Latency (ms)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Measured API Endpoint Latency (15 Iterations) vs.\ 2000~ms SLA}
+  \label{fig:latency}
+\end{figure}
+
+\section{Discussion}
+Sub-125~ms worst-case latency across ML inference, STCR computation, SQLite logging, and PDF generation confirms the suitability of AgroSense AI for responsive field and mobile deployments. One practical operational finding involves legacy SQLite databases containing prior simulated NPK rows (\texttt{source = 'usb\_serial\_sim\_npk'}); production deployments should always initialize from a clean database so historical charts reflect strictly verified probe or laboratory inputs. Similarly, keeping Arduino IDE Serial Monitor closed prevents Windows COM port contention during live USB streaming.
+
+% -----------------------------------------------------------------------------
+% CHAPTER 6: CONCLUSION & FUTURE SCOPE
+% -----------------------------------------------------------------------------
+\chapter{Conclusion \& Future Scope}
+
+\section{Conclusion}
+AgroSense AI demonstrates a complete, security-hardened, and farmer-centric platform for precision fertilizer optimization and food safety. By coupling real-time ESP32 and Arduino Uno soil sensing with Dual Random Forest classifiers, verified ICAR-STCR targeted-yield equations, strict real-data-only missing-probe handling, DAP Nitrogen crediting, and rainfall leaching adjustments, the platform directly mitigates the economic and environmental costs of blanket over-fertilization.
+
+Equally important, AgroSense AI prioritizes last-mile usability: complete English, Telugu, and Hindi localization, clock-bug-free speech synthesis, downloadable Telugu PDF reports with INR bag costing, and an integrated Government Schemes and Crop Insurance hub (\texttt{/schemes}) bring actionable advisories and welfare portals together inside a single mobile-ready web application.
+
+\section{Future Scope}
+\begin{itemize}
+  \item \textbf{Automated LoRaWAN Multi-Node Mesh:} Extend single-node Wi-Fi ESP32 telemetry to low-power LoRaWAN gateways covering large multi-acre farm clusters without cellular dependency.
+  \item \textbf{Live Weather \& Satellite NDVI Integration:} Ingest real-time precipitation forecasts (for automated heavy-rain N cuts) and Sentinel-2 NDVI maps to detect localized chlorosis and nutrient stress.
+  \item \textbf{Offline-First Progressive Web App (PWA):} Cache recommendations, crop baselines, and multilingual voice summaries locally on rural Android phones with intermittent connectivity.
+  \item \textbf{Expanded Regional Languages \& State Portals:} Add Tamil, Kannada, Marathi, and Bengali translations alongside state-specific ICAR-STCR coefficients and agricultural insurance portals.
+  \item \textbf{PostgreSQL \& MQTT Cloud Scaling:} Migrate SQLite to managed PostgreSQL/TimescaleDB with MQTT broker ingestion to support thousands of concurrent IoT field nodes.
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+% REFERENCES (IEEE Format)
+% -----------------------------------------------------------------------------
+\clearpage
+\thispagestyle{plain}
+\begin{center}
+  {\fontsize{16}{20}\selectfont\bfseries REFERENCES}\par
+  \vspace{4pt}
+  {\fontsize{18}{22}\selectfont\bfseries IEEE FORMAT BIBLIOGRAPHY}\par
+  \vspace{4pt}\hrule height 0.8pt
+\end{center}
+\vspace{8pt}
+\addcontentsline{toc}{chapter}{References}
+\markboth{References}{}
+
+\begin{singlespace}
+\fontsize{11}{13.5}\selectfont
+\begingroup
+\renewcommand{\chapter}[2]{}% suppress automatic thebibliography heading
+\begin{thebibliography}{99}
+
+\bibitem{icar}
+Indian Council of Agricultural Research (ICAR), ``All India Coordinated Research Project on Soil Test Crop Response (STCR),'' ICAR-IISS, Bhopal, India. [Online]. Available: \url{https://iiss.icar.gov.in/}
+
+\bibitem{ramamoorthy}
+B.~Ramamoorthy, R.~L. Narasimham, and R.~S. Dinesh, ``Fertilizer application for specific yield targets of Sonora-64 wheat,'' \textit{Indian Farming}, vol.~17, no.~5, pp.~43--45, 1967.
+
+\bibitem{esp32}
+Espressif Systems, ``ESP32 Series Datasheet \& Technical Reference Manual,'' Espressif Systems Co., Ltd., 2024. [Online]. Available: \url{https://www.espressif.com/}
+
+\bibitem{modbus}
+Modbus Organization, ``MODBUS over Serial Line Specification and Implementation Guide V1.02,'' Modbus.org, 2006. [Online]. Available: \url{https://modbus.org/}
+
+\bibitem{breiman}
+L.~Breiman, ``Random Forests,'' \textit{Machine Learning}, vol.~45, no.~1, pp.~5--32, Oct. 2001.
+
+\bibitem{sklearn}
+F.~Pedregosa \textit{et al.}, ``Scikit-learn: Machine Learning in Python,'' \textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{fastapi}
+S.~Ram\'{\i}rez, ``FastAPI: Modern, Fast (High-Performance) Web Framework for Building APIs with Python,'' 2024. [Online]. Available: \url{https://fastapi.tiangolo.com/}
+
+\bibitem{fertgov}
+Department of Fertilizers, Ministry of Chemicals and Fertilizers, Government of India, ``Fertilizer Subsidy \& Market Development Assistance Portals.'' [Online]. Available: \url{https://www.fert.gov.in/}
+
+\bibitem{pmfby}
+Ministry of Agriculture and Farmers Welfare, Government of India, ``Pradhan Mantri Fasal Bima Yojana (PMFBY) \& PM-KISAN Portals.'' [Online]. Available: \url{https://pmfby.gov.in/}
+
+\bibitem{apecrop}
+Department of Agriculture, Government of Andhra Pradesh, ``e-Crop (Karshak) \& Annadata Sukhibhava Portals.'' [Online]. Available: \url{https://karshak.ap.gov.in/ecrop/}
+
+\bibitem{owasp}
+OWASP Foundation, ``OWASP Top Ten Web Application Security Risks,'' 2021. [Online]. Available: \url{https://owasp.org/www-project-top-ten/}
+
+\end{thebibliography}
+\endgroup
+\end{singlespace}
+
+\end{document}
